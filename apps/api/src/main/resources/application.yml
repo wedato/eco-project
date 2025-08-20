@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: carbon-aware-api
+  
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/carbon}
+    username: ${DB_USER:carbon}
+    password: ${DB_PASSWORD:carbon}
+    hikari:
+      maximum-pool-size: 10
+  
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    show-sql: false
+  
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+  
+  cache:
+    cache-names: intensity-forecast
+    caffeine:
+      spec: maximumSize=100,expireAfterWrite=5m
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+    include-binding-errors: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+app:
+  security:
+    api-key: ${API_KEY:changeme}
+    cors:
+      allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  
+  intensity:
+    source: ${INTENSITY_SOURCE:DEMO}
+    default-zone: ${DEFAULT_ZONE:FR}
+    providers:
+      rte:
+        token: ${RTE_API_TOKEN:}
+      entsoe:
+        token: ${ENTSOE_TOKEN:}
+  
+  defaults:
+    threshold-g-per-kwh: ${DEFAULT_THRESHOLD_G_PER_KWH:200}
+    max-delay-minutes: ${DEFAULT_MAX_DELAY_MINUTES:60}
+    mode-light-allowed: ${DEFAULT_MODE_LIGHT_ALLOWED:true}

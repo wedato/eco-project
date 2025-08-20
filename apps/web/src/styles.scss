@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Styles globaux */
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+/* Thème sombre */
+.dark {
+  @apply bg-carbon-900 text-carbon-50;
+  
+  .mat-mdc-card {
+    @apply bg-carbon-800;
+  }
+  
+  .mat-mdc-table {
+    @apply bg-carbon-800;
+  }
+}

@@ -1,0 +1,43 @@
+name: 'Carbon-Aware Run'
+description: 'Optimise le timing des jobs CI/CD en fonction de l''intensité carbone'
+inputs:
+  backend_url:
+    description: 'URL de l''API Carbon-Aware'
+    required: true
+  api_key:
+    description: 'Clé API pour l''authentification'
+    required: true
+  zone:
+    description: 'Zone géographique (ex: FR)'
+    required: false
+    default: 'FR'
+  threshold_g_per_kwh:
+    description: 'Seuil d''intensité carbone en gCO₂/kWh'
+    required: false
+    default: '200'
+  max_delay_minutes:
+    description: 'Délai maximum d''attente en minutes'
+    required: false
+    default: '60'
+  mode_light_if_above:
+    description: 'Activer le mode light si au-dessus du seuil'
+    required: false
+    default: 'true'
+  estimated_kwh:
+    description: 'Consommation électrique estimée en kWh'
+    required: false
+  slack_webhook:
+    description: 'Webhook Slack pour les notifications'
+    required: false
+
+outputs:
+  decision:
+    description: 'Décision : run/await/light'
+  scheduled_in_minutes:
+    description: 'Minutes avant l''exécution si await'
+  predicted_g_per_kwh:
+    description: 'Intensité carbone prévue en gCO₂/kWh'
+
+runs:
+  using: 'node20'
+  main: 'dist/index.js'

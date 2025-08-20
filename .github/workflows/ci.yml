@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Carbon-aware gate
+        uses: ./.github/actions/carbon-aware-run
+        with:
+          backend_url: ${{ secrets.CARBON_API_URL }}
+          api_key: ${{ secrets.CARBON_API_KEY }}
+          zone: FR
+          threshold_g_per_kwh: 200
+          max_delay_minutes: 60
+          mode_light_if_above: true
+          estimated_kwh: 0.25
+          slack_webhook: ${{ secrets.SLACK_WEBHOOK }}
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Build and test API
+        working-directory: apps/api
+        run: |
+          if [ "$CARBON_MODE" = "light" ]; then
+            ./mvnw test -DskipITs
+          else
+            ./mvnw verify
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Build and test Web
+        working-directory: apps/web
+        run: |
+          npm ci
+          if [ "$CARBON_MODE" = "light" ]; then
+            npm run test
+          else
+            npm run test && npm run e2e
+          fi
+
+      - name: Build and test Action
+        working-directory: .github/actions/carbon-aware-run
+        run: |
+          npm ci
+          npm run test
+          npm run build
